@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑞吉外卖管理端 - 首页</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif; background: #f5f6f8; color: #333; }
+        header { height: 64px; background: #ffc300; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; }
+        header h1 { font-size: 20px; font-weight: 600; }
+        header button { border: 0; background: #fff; border-radius: 4px; padding: 8px 16px; cursor: pointer; font-size: 14px; }
+        .card { max-width: 640px; margin: 60px auto; background: #fff; border-radius: 8px; padding: 36px 40px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+        .card h2 { font-size: 22px; margin-bottom: 18px; }
+        .card p { line-height: 2; font-size: 15px; }
+        .tag { display: inline-block; background: #fff6d6; color: #9a6d00; border-radius: 4px; padding: 2px 10px; font-size: 13px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>瑞吉外卖管理端</h1>
+    <button id="logout">退出登录</button>
+</header>
+<div class="card">
+    <h2>登录成功 🎉</h2>
+    <p id="welcome">正在加载用户信息...</p>
+    <p>令牌：<span class="tag" id="tokenTag">已保存到 localStorage</span></p>
+</div>
+<script>
+    const user = JSON.parse(localStorage.getItem('adminUser') || 'null');
+    const token = localStorage.getItem('adminToken');
+    if (!token) { window.location.href = '/backend/page/login/login.html'; }
+    document.getElementById('welcome').innerHTML = user
+        ? '欢迎您，<strong>' + user.name + '</strong>（' + user.username + '），角色：' + user.role
+        : '令牌已获取，可调用 /admin/info 查看当前登录人。';
+    document.getElementById('logout').onclick = function () {
+        localStorage.removeItem('adminToken');
+        localStorage.removeItem('adminUser');
+        window.location.href = '/backend/page/login/login.html';
+    };
+</script>
+</body>
+</html>
