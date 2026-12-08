@@ -8,28 +8,22 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * 全局异常处理
+ * 全局异常处理：把异常翻译成统一 Result
  *
- * 三种异常在这里被「翻译」成统一的 Result：
- *   1. BusinessException        —— 业务规则不满足（验证码错、密码错、账号禁用）
- *   2. 参数校验异常              —— @Valid 不通过（手机号格式不对、字段为空）
- *   3. DuplicateKeyException    —— 数据库唯一索引冲突（并发注册同一手机号）
- *
- * 注意第 3 条：这就是「数据库兜底」真正生效的地方。
- * 应用层查重没拦住，最终由唯一索引拦住，这里把异常转成一句人话。
+ * 业务异常用自身携带的 code；参数校验（空用户名等）统一 400；未预料异常 500。
  */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** 业务异常：直接把消息返回给前端 */
+    /** 业务异常：按异常自带的 code 返回 */
     @ExceptionHandler(BusinessException.class)
     public Result<Void> handleBusiness(BusinessException e) {
         log.warn("业务异常: {}", e.getMessage());
-        return Result.error(e.getMessage());
+        return Result.error(e.getCode(), e.getMessage());
     }
 
-    /** 参数校验失败：取出第一条校验消息，比如「手机号格式不正确」 */
+    /** 参数校验失败（空用户名等）：返回 400 */
     @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
     public Result<Void> handleValid(Exception e) {
         String msg = "参数校验失败";
@@ -38,20 +32,20 @@ public class GlobalExceptionHandler {
         } else if (e instanceof BindException ex && ex.getFieldError() != null) {
             msg = ex.getFieldError().getDefaultMessage();
         }
-        return Result.error(msg);
+        return Result.error(ResultCode.BAD_REQUEST, msg);
     }
 
-    /** 唯一索引冲突：并发注册同一手机号时，第二条 insert 会走到这里 */
+    /** 唯一索引冲突：并发注册同一手机号 */
     @ExceptionHandler(DuplicateKeyException.class)
     public Result<Void> handleDuplicate(DuplicateKeyException e) {
         log.warn("唯一约束冲突: {}", e.getMessage());
-        return Result.error("该手机号已注册，请直接登录");
+        return Result.error(ResultCode.BAD_REQUEST, "该手机号已注册，请直接登录");
     }
 
-    /** 兜底：任何没预料到的异常 */
+    /** 兜底异常：500 */
     @ExceptionHandler(Exception.class)
     public Result<Void> handleOther(Exception e) {
         log.error("系统异常", e);
-        return Result.error("服务器开小差了：" + e.getMessage());
+        return Result.error(ResultCode.ERROR, "服务器开小差了：" + e.getMessage());
     }
 }

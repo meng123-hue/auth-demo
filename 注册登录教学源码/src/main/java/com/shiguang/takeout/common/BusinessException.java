@@ -1,16 +1,28 @@
 package com.shiguang.takeout.common;
 
+import lombok.Getter;
+
 /**
- * 业务异常
+ * 业务异常：携带响应码，交给 GlobalExceptionHandler 统一转成 Result
  *
- * 用法：service 层发现业务规则不满足时，直接 throw new BusinessException("验证码不正确")。
- * 不用写 try-catch —— 由 GlobalExceptionHandler 统一捕获并转成 Result.error(msg)。
- *
- * 好处：业务代码只关心「什么时候该拦」，不关心「怎么返回给前端」。
+ * new BusinessException("请输入账号")                              -> 400
+ * new BusinessException(ResultCode.PASSWORD_ERROR, "账号或密码错误") -> 4001
  */
+@Getter
 public class BusinessException extends RuntimeException {
 
+    private final Integer code;
+
     public BusinessException(String message) {
+        this(ResultCode.BAD_REQUEST, message);
+    }
+
+    public BusinessException(Integer code, String message) {
         super(message);
+        this.code = code;
+    }
+
+    public BusinessException(ResultCode resultCode, String message) {
+        this(resultCode.getCode(), message);
     }
 }

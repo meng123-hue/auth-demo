@@ -2,6 +2,7 @@ package com.shiguang.takeout.service;
 
 import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.JwtUtil;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.dto.AdminLoginDTO;
 import com.shiguang.takeout.dto.PasswordDTO;
 import com.shiguang.takeout.entity.Employee;
@@ -29,30 +30,25 @@ public class EmployeeService {
     /**
      * 登录：四道关卡，缺一不可
      *
-     * ① 账号存在吗
-     * ② 密码对得上吗
-     * ③ 账号被停用了吗
-     * ④ 签发令牌
-     *
-     * 注意 ① 和 ② 的报错文案完全一样 —— 这是刻意的。
-     * 如果 ① 提示「账号不存在」、② 提示「密码错误」，攻击者就能靠报错差异
-     * 一个个试出哪些账号是真实存在的（这叫「账号枚举」）。
+     * 正常账号          -> 成功 code 200
+     * 账号不存在/密码错  -> code 4001（文案保持一致，避免账号枚举）
+     * 账号被禁用        -> code 4003
      */
     public AdminLoginVO login(AdminLoginDTO dto) {
         // ① 查账号。trim() 去掉用户误输入的首尾空格
         Employee employee = employeeMapper.getByUsername(dto.getUsername().trim());
         if (employee == null) {
-            throw new BusinessException("账号或密码错误");
+            throw new BusinessException(ResultCode.PASSWORD_ERROR, "账号或密码错误");
         }
 
         // ② 校验密码：不是解密比对，而是把明文再算一遍哈希，比较结果
         if (!passwordEncoder.matches(dto.getPassword(), employee.getPassword())) {
-            throw new BusinessException("账号或密码错误");
+            throw new BusinessException(ResultCode.PASSWORD_ERROR, "账号或密码错误");
         }
 
         // ③ 校验状态：密码对了，但账号可能已被管理员停用
         if (employee.getStatus() != null && employee.getStatus() == 0) {
-            throw new BusinessException("该账号已被禁用，请联系管理员");
+            throw new BusinessException(ResultCode.ACCOUNT_DISABLED, "该账号已被禁用，请联系管理员");
         }
 
         // ④ 签发令牌。用管理端密钥签名，用户端接口验不过
