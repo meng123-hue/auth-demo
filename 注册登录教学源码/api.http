@@ -4,16 +4,16 @@
 #  用法：
 #    1. 先启动 AuthApplication（端口 8090）
 #    2. 按顺序点每条请求左边的 ▶
-#    3. 第 1 条返回的 token，复制粘贴到下面的 @adminToken
-#    4. 再点第 2 条，观察「带令牌」和「不带令牌」的区别
+#    3. 点第 1 条登录，token 会自动存进 adminToken 变量（不用手动复制）
+#    4. 再点需要令牌的请求，观察「带令牌」和「不带令牌」的区别
 #
 #  没有 IDEA 也可以用 curl，每条请求下面都附了 curl 命令
 ####################################################################
 
 @host = http://localhost:8080
 
-# 登录成功后把返回的 token 粘到这里（很长的一串，以 eyJ 开头）
-@adminToken = 请替换成登录返回的token
+# adminToken：运行下面「第 1 条管理端登录」后会自动获取，不用手动粘贴
+# @adminToken = 手动指定token（取消注释可覆盖自动获取的值）
 @userToken = 请替换成用户登录返回的token
 
 
@@ -25,6 +25,9 @@ Content-Type: application/json
   "username": "admin",
   "password": "123456"
 }
+
+# 登录成功后自动把 token 存进 adminToken 变量，后面的请求用双大括号加 adminToken 引用
+> {% client.global.set("adminToken", response.body.data.token); %}
 
 # curl:
 # curl -X POST http://localhost:8080/admin/login -H "Content-Type: application/json" -d "{\"username\":\"admin\",\"password\":\"123456\"}"
@@ -127,7 +130,7 @@ token: {{adminToken}}
 
 
 ### 11. 用户端发验证码
-# 期望：code=1，演示环境直接把验证码 123456 返回
+# 期望：code=1；响应里不再返回验证码，去 IDEA 控制台看「【演示短信】...」打印的 6 位数
 POST {{host}}/user/sendCode?phone=13800001111
 
 
@@ -143,7 +146,7 @@ Content-Type: application/json
 
 {
   "phone": "13800001111",
-  "code": "123456"
+  "code": "<换成控制台打印的6位验证码>"
 }
 
 
@@ -155,7 +158,7 @@ Content-Type: application/json
 
 {
   "phone": "13800001111",
-  "code": "123456"
+  "code": "<换成控制台打印的6位验证码>"
 }
 
 
@@ -180,3 +183,28 @@ token: {{userToken}}
 # 期望：code=401
 GET {{host}}/user/info
 token: {{adminToken}}
+
+### 18. 根据ID查询员工信息
+GET {{host}}/admin/employee/3
+token:{{adminToken}}
+
+
+####################################################################
+# 练习 1 / 练习 2 手动验证（用 IDEA 终端或系统终端执行 curl）
+####################################################################
+# 练习 1：
+#   curl -X POST "http://localhost:8080/user/sendCode?phone=13800009999"
+#   → 响应里没有 code；去 IDEA 控制台看【演示短信】打印的 6 位数
+#   curl -X POST http://localhost:8080/user/login -H "Content-Type: application/json" \
+#     -d '{"phone":"13800009999","code":"控制台看到的验证码"}'
+#   → 第一次成功（自动注册），第二次同样的验证码失败（一次性）
+#
+# 练习 2：
+#   连续 5 次错误密码：
+#   curl -X POST http://localhost:8080/admin/login -H "Content-Type: application/json" \
+#     -d '{"username":"admin","password":"wrong"}'
+#   第 6 次即使用正确密码也会被锁：
+#   curl -X POST http://localhost:8080/admin/login -H "Content-Type: application/json" \
+#     -d '{"username":"admin","password":"123456"}'
+#   → msg=失败次数过多，账号已锁定，请 N 秒后再试
+#   换成 manager 账号仍可正常登录；5 分钟后自动解锁。

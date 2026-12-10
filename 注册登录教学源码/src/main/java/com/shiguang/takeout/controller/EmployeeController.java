@@ -4,6 +4,8 @@ import com.shiguang.takeout.common.Result;
 import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -43,4 +45,20 @@ public class EmployeeController {
         employeeService.save(employee);
         return Result.success("账号创建成功", null);
     }
+
+    /**
+     * 按编号查账号
+     *
+     * 请求地址：GET /admin/employee/3
+     * 路径里的 3 通过 @PathVariable 绑定到方法参数 id。
+     * 这个接口在 /admin/** 下，需要带管理端令牌，否则被拦截器挡下返回 code=401。
+     *
+     * 查不到时 Service 返回 null，Result.success(null) 会给出 code=200、data=null，
+     * 不会抛异常，也就不会出现 500。
+     */
+    @GetMapping("/employee/{id}")
+    public Result<Employee> getById(@PathVariable Long id) {
+        return Result.success(employeeService.getById(id));
+    }
+
 }
