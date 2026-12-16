@@ -13,6 +13,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
+
 /**
  * 管理端账号业务：登录、新增账号、改密码
  */
@@ -63,6 +65,26 @@ public class EmployeeService {
             e.setPassword(null);
         }
         return e;
+    }
+
+    /**
+     * 按条件查列表（TASK 03）
+     *
+     * name / status 都可以为 null：
+     *   都不传   -> 查全部
+     *   只传 name  -> 按姓名模糊筛
+     *   只传 status -> 按状态筛
+     *   都传     -> 两个条件叠加
+     * 动态 SQL 在 Mapper.xml 里用 <where> + <if> 拼，不传的条件自动忽略。
+     *
+     * 同样在返回前抹掉每条记录的密码哈希。
+     */
+    public List<Employee> list(String name, Integer status) {
+        List<Employee> list = employeeMapper.list(name, status);
+        if (list != null) {
+            list.forEach(e -> e.setPassword(null));
+        }
+        return list;
     }
 
     /**

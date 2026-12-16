@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 管理端账号创建接口
@@ -61,4 +64,20 @@ public class EmployeeController {
         return Result.success(employeeService.getById(id));
     }
 
+    /**
+     * 按条件查列表（TASK 03）
+     *
+     * 请求地址：GET /admin/employees?name=王&status=1
+     *
+     * 两个参数都加了 @RequestParam(required = false)：
+     *   - 传了就按条件筛，不传就是 null（不会报错）；
+     *   - 两个都不传 → 查全部。
+     * 这就是「传了就筛，不传就全查」。
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.list(name, status));
+    }
 }

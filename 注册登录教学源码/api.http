@@ -188,6 +188,25 @@ token: {{adminToken}}
 GET {{host}}/admin/employee/3
 token:{{adminToken}}
 
+### 19. 查列表 —— 不传条件（TASK 03：全查）
+# 期望：code=200，data 是全部员工，按 id 排序
+GET {{host}}/admin/employees
+token: {{adminToken}}
+
+### 20. 查列表 —— 只传姓名（模糊筛）
+# 期望：只返回姓名里含「王」的员工
+GET {{host}}/admin/employees?name=王
+token: {{adminToken}}
+
+### 21. 查列表 —— 只传状态
+# 期望：只返回 status=1 的员工
+GET {{host}}/admin/employees?status=1
+token: {{adminToken}}
+
+### 22. 查列表 —— 两个条件都传
+GET {{host}}/admin/employees?name=王&status=1
+token: {{adminToken}}
+
 
 ####################################################################
 # 练习 1 / 练习 2 手动验证（用 IDEA 终端或系统终端执行 curl）

@@ -17,6 +17,26 @@
     </select>
 
     <!--
+      按条件查列表（TASK 03）：传了就筛，不传就全查。
+      <where> ①：有条件时自动加 where，并去掉开头多余的 and；
+      <if> ②：只在参数不为 null（姓名还要求非空串）时才拼上条件；
+      </where> ③：闭合。
+      两个条件都不成立时，<where> 里没有内容，就不会生成 where 子句 → 查全部。
+    -->
+    <select id="list" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <!--
       新增账号。
       useGeneratedKeys="true" keyProperty="id"：插入后把自增主键回填到 employee.id，
       这样 service 里紧接着就能拿到新账号的 id。
