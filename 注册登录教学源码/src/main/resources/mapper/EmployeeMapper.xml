@@ -37,6 +37,19 @@
     </select>
 
     <!--
+      批量禁用（作业任务 3）：请求体是 id 数组，用 foreach 拼成 in (?, ?, ...)。
+      collection="ids" 对应 Mapper 接口 @Param("ids") 的参数名。
+    -->
+    <update id="disable">
+        update employee
+        set status = 0, update_time = now()
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!--
       新增账号。
       useGeneratedKeys="true" keyProperty="id"：插入后把自增主键回填到 employee.id，
       这样 service 里紧接着就能拿到新账号的 id。

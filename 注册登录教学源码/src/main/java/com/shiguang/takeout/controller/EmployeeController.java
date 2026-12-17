@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -79,5 +80,18 @@ public class EmployeeController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Integer status) {
         return Result.success(employeeService.list(name, status));
+    }
+
+    /**
+     * 批量禁用（作业任务 3）
+     *
+     * 请求地址：PUT /admin/employees/disable
+     * 请求体是 id 数组，例如：[3, 4]
+     * 把这些账号的 status 改成 0（禁用）。
+     */
+    @PutMapping("/employees/disable")
+    public Result<Void> disable(@RequestBody List<Long> ids) {
+        employeeService.disable(ids);
+        return Result.success("批量禁用成功", null);
     }
 }

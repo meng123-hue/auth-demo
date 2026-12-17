@@ -88,6 +88,19 @@ public class EmployeeService {
     }
 
     /**
+     * 批量禁用（作业任务 3）
+     *
+     * 把传入的 id 列表对应的账号 status 改成 0。
+     * 空数组或 null 直接抛业务异常（code=400），避免生成非法的 SQL。
+     */
+    public void disable(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("请选择要禁用的账号");
+        }
+        employeeMapper.disable(ids);
+    }
+
+    /**
      * 新增账号（管理端的「注册」）
      *
      * 三个关键动作：

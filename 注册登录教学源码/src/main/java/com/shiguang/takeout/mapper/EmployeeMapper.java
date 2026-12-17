@@ -30,6 +30,9 @@ public interface EmployeeMapper {
      */
     List<Employee> list(@Param("name") String name, @Param("status") Integer status);
 
+    /** 批量禁用：把 ids 对应的账号 status 改成 0 */
+    int disable(@Param("ids") List<Long> ids);
+
     /** 新增账号，注册时把 BCrypt 哈希写进去 */
     int insert(Employee employee);
 
